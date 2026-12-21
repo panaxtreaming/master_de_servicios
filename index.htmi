@@ -1,0 +1,893 @@
+<!DOCTYPE html>
+<html lang="es" class="dark">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>MASTER DE SERVICIOS — Panel de Control</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cyber: {
+                            bg: '#070b14',
+                            card: '#0f172a',
+                            border: '#1e293b',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #070b14;
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(6, 182, 212, 0.12) 0px, transparent 50%),
+                radial-gradient(at 100% 0%, rgba(139, 92, 246, 0.12) 0px, transparent 50%),
+                radial-gradient(at 50% 100%, rgba(16, 185, 129, 0.08) 0px, transparent 50%);
+            background-attachment: fixed;
+        }
+        /* Smooth custom scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #070b14;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 4px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #334155;
+        }
+        /* Subtle card hover glow */
+        .service-card {
+            transition: transform 0.2s ease, border-color 0.2s ease, box-shadow 0.2s ease;
+        }
+        .service-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 30px -10px rgba(6, 182, 212, 0.2);
+        }
+    </style>
+</head>
+<body class="text-slate-100 min-h-screen flex flex-col antialiased selection:bg-cyan-500/30 selection:text-cyan-200">
+
+    <!-- Main Container -->
+    <div class="w-full max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 flex-1 flex flex-col">
+
+        <!-- Header / Command Bar -->
+        <header class="bg-slate-900/80 backdrop-blur-xl border border-slate-800/80 rounded-2xl p-5 sm:p-6 shadow-2xl mb-6 sm:mb-8">
+            <div class="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-5">
+                
+                <!-- Title & Subtitle -->
+                <div class="flex items-start sm:items-center gap-4">
+                    <div class="p-3 rounded-xl bg-gradient-to-br from-cyan-500/20 to-violet-600/20 border border-cyan-500/30 text-cyan-400 shrink-0 shadow-lg shadow-cyan-500/10">
+                        <i data-lucide="layout-dashboard" class="w-7 h-7"></i>
+                    </div>
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2.5">
+                            <h1 class="text-2xl sm:text-3xl font-extrabold tracking-tight bg-gradient-to-r from-white via-cyan-100 to-slate-300 bg-clip-text text-transparent">
+                                MASTER DE SERVICIOS
+                            </h1>
+                            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-xs font-semibold bg-emerald-500/10 text-emerald-400 border border-emerald-500/20">
+                                <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                                Panaxtreaming
+                            </span>
+                        </div>
+                        <p class="text-sm text-slate-400 mt-1">Centro de comando y acceso rápido a paneles IPTV</p>
+                    </div>
+                </div>
+
+                <!-- Live Clock & Date -->
+                <div class="flex items-center gap-4 bg-slate-950/60 border border-slate-800/80 rounded-xl px-4 py-2.5 self-start lg:self-auto">
+                    <i data-lucide="clock" class="w-5 h-5 text-cyan-400 shrink-0"></i>
+                    <div class="text-left">
+                        <div id="live-time" class="text-lg font-bold tracking-wider text-white tabular-nums">--:--:--</div>
+                        <div id="live-date" class="text-xs text-slate-400 capitalize">Cargando fecha...</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Controls Row: Search & Actions -->
+            <div class="mt-6 pt-5 border-t border-slate-800/80 flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+                
+                <!-- Real-time Search Bar -->
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2 pointer-events-none"></i>
+                    <input 
+                        type="text" 
+                        id="search-input" 
+                        placeholder="Buscar servicio, tipo o URL..." 
+                        class="w-full pl-10 pr-9 py-2.5 bg-slate-950/80 border border-slate-700/80 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500/50 transition-all"
+                    >
+                    <button 
+                        id="clear-search" 
+                        class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 p-1 text-slate-400 hover:text-white rounded-lg transition-colors"
+                        title="Limpiar búsqueda"
+                    >
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <button 
+                        id="btn-show-blessing"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 hover:border-amber-400/50 transition-all active:scale-95"
+                        title="Ver mensaje y bendición del día"
+                    >
+                        <i data-lucide="sparkles" class="w-4 h-4 text-amber-400"></i>
+                        <span>Bendición</span>
+                    </button>
+
+                    <button 
+                        id="btn-open-all"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-600 transition-all active:scale-95"
+                        title="Abrir todos los enlaces visibles en nuevas pestañas"
+                    >
+                        <i data-lucide="layers" class="w-4 h-4 text-violet-400"></i>
+                        <span>Abrir todos</span>
+                    </button>
+
+                    <button 
+                        id="btn-add-service"
+                        class="flex-1 sm:flex-none inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/20 border border-cyan-400/20 transition-all active:scale-95"
+                    >
+                        <i data-lucide="plus" class="w-4 h-4"></i>
+                        <span>+ Agregar Servicio</span>
+                    </button>
+                </div>
+            </div>
+        </header>
+
+        <!-- Stats / Info Bar -->
+        <div class="flex flex-wrap items-center justify-between gap-2 mb-5 px-1">
+            <div class="text-sm text-slate-400">
+                Mostrando <span id="visible-count" class="font-semibold text-white">0</span> de <span id="total-count" class="font-semibold text-white">0</span> servicios
+            </div>
+            <div class="text-xs text-slate-500 flex items-center gap-1.5">
+                <i data-lucide="info" class="w-3.5 h-3.5"></i>
+                Los servicios personalizados se guardan automáticamente en este navegador
+            </div>
+        </div>
+
+        <!-- Services Grid -->
+        <main id="services-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- Cards injected by JavaScript -->
+        </main>
+
+        <!-- Empty State (shown when search returns 0 results) -->
+        <div id="empty-state" class="hidden flex-col items-center justify-center py-16 px-4 text-center bg-slate-900/40 border border-dashed border-slate-800 rounded-2xl mt-4">
+            <div class="p-4 rounded-full bg-slate-800/60 text-slate-400 mb-4">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <h3 class="text-lg font-semibold text-white">No se encontraron servicios</h3>
+            <p class="text-sm text-slate-400 mt-1 max-w-sm">No hay paneles que coincidan con tu búsqueda actual. Intenta con otro término o agrega un nuevo servicio.</p>
+        </div>
+
+        <!-- Footer -->
+        <footer class="mt-auto pt-10 pb-2 text-center text-xs text-slate-500">
+            MASTER DE SERVICIOS &bull; Panel de gestión rápida IPTV
+        </footer>
+    </div>
+
+    <!-- Modal: Add / Edit Custom Service -->
+    <div id="service-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl overflow-hidden animate-in fade-in zoom-in duration-200">
+            <!-- Modal Header -->
+            <div class="flex items-center justify-between px-6 py-4 border-b border-slate-800 bg-slate-900/90">
+                <h2 id="modal-title" class="text-lg font-bold text-white flex items-center gap-2">
+                    <i data-lucide="plus-circle" class="w-5 h-5 text-cyan-400"></i>
+                    Agregar Nuevo Servicio
+                </h2>
+                <button id="modal-close" class="p-1.5 text-slate-400 hover:text-white hover:bg-slate-800 rounded-lg transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <!-- Modal Form -->
+            <form id="service-form" class="p-6 space-y-4">
+                <input type="hidden" id="edit-id" value="">
+                
+                <div>
+                    <label for="service-name" class="block text-sm font-medium text-slate-300 mb-1.5">Nombre del servicio *</label>
+                    <input 
+                        type="text" 
+                        id="service-name" 
+                        required 
+                        placeholder="Ej: Mi Panel IPTV"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500"
+                    >
+                </div>
+
+                <div>
+                    <label for="service-url" class="block text-sm font-medium text-slate-300 mb-1.5">URL / Enlace *</label>
+                    <input 
+                        type="url" 
+                        id="service-url" 
+                        required 
+                        placeholder="https://ejemplo.com/login"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500"
+                    >
+                </div>
+
+                <div>
+                    <label for="service-type" class="block text-sm font-medium text-slate-300 mb-1.5">Tipo / Etiqueta</label>
+                    <select 
+                        id="service-type"
+                        class="w-full px-3.5 py-2.5 bg-slate-950 border border-slate-700 rounded-xl text-sm text-white focus:outline-none focus:ring-2 focus:ring-cyan-500/50 focus:border-cyan-500"
+                    >
+                        <option value="Panel">Panel</option>
+                        <option value="Revendedor">Revendedor</option>
+                        <option value="Login">Login</option>
+                        <option value="App">App</option>
+                    </select>
+                </div>
+
+                <div class="pt-2 flex items-center justify-end gap-3">
+                    <button 
+                        type="button" 
+                        id="modal-cancel"
+                        class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors"
+                    >
+                        Cancelar
+                    </button>
+                    <button 
+                        type="submit"
+                        class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 text-white shadow-lg shadow-cyan-500/20 transition-all active:scale-95"
+                    >
+                        Guardar Servicio
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal: Confirm Delete Custom Service (replaces confirm()) -->
+    <div id="delete-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-sm bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-6 text-center">
+            <div class="w-12 h-12 rounded-full bg-rose-500/10 border border-rose-500/20 text-rose-400 flex items-center justify-center mx-auto mb-4">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <h3 class="text-lg font-bold text-white">¿Eliminar servicio?</h3>
+            <p class="text-sm text-slate-400 mt-2">¿Seguro que deseas eliminar <span id="delete-service-name" class="text-white font-semibold"></span> de tu lista?</p>
+            <div class="mt-6 flex items-center justify-center gap-3">
+                <button id="delete-cancel" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-medium bg-slate-800 hover:bg-slate-700 text-slate-200 transition-colors">
+                    Cancelar
+                </button>
+                <button id="delete-confirm" class="flex-1 px-4 py-2.5 rounded-xl text-sm font-semibold bg-rose-600 hover:bg-rose-500 text-white transition-colors">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal: Open All Notice -->
+    <div id="open-all-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-slate-950/80 backdrop-blur-sm">
+        <div class="w-full max-w-md bg-slate-900 border border-slate-700/80 rounded-2xl shadow-2xl p-6">
+            <div class="flex items-start gap-4">
+                <div class="p-3 rounded-xl bg-violet-500/10 border border-violet-500/20 text-violet-400 shrink-0">
+                    <i data-lucide="external-link" class="w-6 h-6"></i>
+                </div>
+                <div>
+                    <h3 class="text-lg font-bold text-white">Abrir todos los servicios</h3>
+                    <p class="text-sm text-slate-300 mt-2 leading-relaxed">
+                        Se intentarán abrir <span id="open-all-count" class="font-bold text-cyan-400">0</span> pestañas nuevas simultáneamente.
+                    </p>
+                    <p class="text-xs text-amber-300/90 bg-amber-500/10 border border-amber-500/20 rounded-xl p-3 mt-3">
+                        <strong>Aviso:</strong> Si tu navegador bloquea las ventanas emergentes (pop-ups), permite los pop-ups para este sitio en la barra de direcciones para que se abran todos los enlaces.
+                    </p>
+                </div>
+            </div>
+            <div class="mt-6 flex items-center justify-end gap-3">
+                <button id="open-all-cancel" class="px-4 py-2.5 rounded-xl text-sm font-medium text-slate-300 hover:text-white hover:bg-slate-800 transition-colors">
+                    Cancelar
+                </button>
+                <button id="open-all-confirm" class="px-5 py-2.5 rounded-xl text-sm font-semibold bg-gradient-to-r from-violet-600 to-cyan-600 hover:from-violet-500 hover:to-cyan-500 text-white shadow-lg transition-all active:scale-95">
+                    Abrir ahora
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Toast Notification Container -->
+    <div id="toast-container" class="fixed bottom-5 right-5 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Modal: Daily Blessing & Motivational Bible Verse (auto-opens on load) -->
+    <div id="welcome-modal" class="fixed inset-0 z-[60] flex items-center justify-center p-4 bg-slate-950/90 backdrop-blur-md transition-opacity duration-500 opacity-100">
+        <div class="w-full max-w-xl bg-gradient-to-b from-slate-900 via-slate-900 to-slate-950 border border-amber-500/30 rounded-3xl shadow-2xl shadow-amber-500/10 p-7 sm:p-9 text-center relative overflow-hidden transform transition-all duration-500 scale-100" id="welcome-modal-card">
+            <!-- Subtle decorative top glow -->
+            <div class="absolute -top-24 left-1/2 -translate-x-1/2 w-72 h-48 bg-amber-500/15 blur-3xl rounded-full pointer-events-none"></div>
+
+            <!-- Icon -->
+            <div class="relative mx-auto w-16 h-16 rounded-2xl bg-gradient-to-br from-amber-500/20 to-yellow-500/10 border border-amber-400/30 flex items-center justify-center text-amber-400 mb-6 shadow-lg shadow-amber-500/10">
+                <i data-lucide="sun" class="w-8 h-8"></i>
+            </div>
+
+            <!-- Main Heading -->
+            <h2 class="relative text-xl sm:text-2xl font-extrabold tracking-wide leading-snug bg-gradient-to-r from-amber-200 via-yellow-100 to-amber-300 bg-clip-text text-transparent">
+                BENDITO SEAS TU ETERNO POR UN DIA MAS PARA LABORAR Y TRIUNFAR
+            </h2>
+
+            <!-- Divider -->
+            <div class="relative w-20 h-0.5 bg-gradient-to-r from-transparent via-amber-400/60 to-transparent mx-auto my-5"></div>
+
+            <!-- Bible Quote -->
+            <blockquote class="relative bg-slate-950/60 border border-amber-500/20 rounded-2xl p-5 text-slate-200 text-sm sm:text-base leading-relaxed italic">
+                «No temas, porque yo estoy contigo; no desmayes, porque yo soy tu Dios que te esfuerzo; siempre te ayudaré, siempre te sustentaré con la diestra de mi justicia.»
+                <footer class="mt-3 not-italic text-xs sm:text-sm font-semibold text-amber-400 tracking-wide">
+                    — Isaías 41:10
+                </footer>
+            </blockquote>
+
+            <!-- Dismiss Button -->
+            <button 
+                id="welcome-close-btn"
+                class="relative mt-7 w-full sm:w-auto inline-flex items-center justify-center gap-2 px-8 py-3.5 rounded-xl text-sm sm:text-base font-bold bg-gradient-to-r from-amber-500 to-yellow-500 hover:from-amber-400 hover:to-yellow-400 text-slate-950 shadow-lg shadow-amber-500/25 transition-all active:scale-95"
+            >
+                <i data-lucide="check-circle-2" class="w-5 h-5"></i>
+                <span>Amén, iniciar jornada</span>
+            </button>
+        </div>
+    </div>
+
+    <script>
+        /**
+         * Configuración inicial: Servicios exactos solicitados
+         */
+        const DEFAULT_SERVICES = [
+            {
+                id: 'def-oleada',
+                name: 'Oleada TV',
+                url: 'https://syainj.pro-reventa.net/#/account/list',
+                type: 'Paneles IPTV',
+                icon: 'waves',
+                accent: 'cyan',
+                isCustom: false
+            },
+            {
+                id: 'def-stella',
+                name: 'Stella TV',
+                url: 'https://stellatvvip.com/index',
+                type: 'Paneles IPTV',
+                icon: 'star',
+                accent: 'violet',
+                isCustom: false
+            },
+            {
+                id: 'def-panax',
+                name: 'Panaxtreaming 1.0',
+                url: 'https://tvgopremium.net/login',
+                type: 'Paneles IPTV',
+                icon: 'tv',
+                accent: 'emerald',
+                isCustom: false
+            },
+            {
+                id: 'def-jumangy',
+                name: 'Jumangy',
+                url: 'http://jumangis.cloud:2095/login.php?referrer=/users.php',
+                type: 'Paneles IPTV',
+                icon: 'cloud',
+                accent: 'cyan',
+                isCustom: false
+            },
+            {
+                id: 'def-flujo',
+                name: 'Flujo TV',
+                url: 'https://www.telemu051.com/jeesite/a/login',
+                type: 'Paneles IPTV',
+                icon: 'play-circle',
+                accent: 'violet',
+                isCustom: false
+            },
+            {
+                id: 'def-master-cuentas',
+                name: 'MASTER DE CUENTAS',
+                url: 'https://docs.google.com/spreadsheets/d/1b0XrI7vwKhCU60x94GcwiHjieU7bKZozn5TAfKl7zIE/edit?pli=1&gid=158498100#gid=158498100',
+                type: 'Herramientas Master',
+                icon: 'table',
+                accent: 'emerald',
+                isCustom: false
+            },
+            {
+                id: 'def-master-mensajes',
+                name: 'MASTER DE MENSAJES',
+                url: 'https://panaxtreaming.github.io/MasterSIAC/',
+                type: 'Herramientas Master',
+                icon: 'message-square-text',
+                accent: 'cyan',
+                isCustom: false
+            },
+            {
+                id: 'def-master-cotizacion',
+                name: 'MASTER COTIZACION',
+                url: 'https://panaxtreaming.github.io/SistemaFact/',
+                type: 'Herramientas Master',
+                icon: 'file-text',
+                accent: 'amber',
+                isCustom: false
+            }
+        ];
+
+        const STORAGE_KEY = 'master_servicios_custom_v1';
+
+        // Paletas de acentos para tarjetas
+        const ACCENT_STYLES = {
+            cyan: {
+                iconBg: 'bg-cyan-500/10 border-cyan-500/20 text-cyan-400',
+                badge: 'bg-cyan-500/10 text-cyan-300 border-cyan-500/20',
+                btn: 'from-cyan-600 to-blue-600 hover:from-cyan-500 hover:to-blue-500 shadow-cyan-500/15',
+                hoverBorder: 'hover:border-cyan-500/50'
+            },
+            violet: {
+                iconBg: 'bg-violet-500/10 border-violet-500/20 text-violet-400',
+                badge: 'bg-violet-500/10 text-violet-300 border-violet-500/20',
+                btn: 'from-violet-600 to-purple-600 hover:from-violet-500 hover:to-purple-500 shadow-violet-500/15',
+                hoverBorder: 'hover:border-violet-500/50'
+            },
+            emerald: {
+                iconBg: 'bg-emerald-500/10 border-emerald-500/20 text-emerald-400',
+                badge: 'bg-emerald-500/10 text-emerald-300 border-emerald-500/20',
+                btn: 'from-emerald-600 to-teal-600 hover:from-emerald-500 hover:to-teal-500 shadow-emerald-500/15',
+                hoverBorder: 'hover:border-emerald-500/50'
+            },
+            amber: {
+                iconBg: 'bg-amber-500/10 border-amber-500/20 text-amber-400',
+                badge: 'bg-amber-500/10 text-amber-300 border-amber-500/20',
+                btn: 'from-amber-600 to-orange-600 hover:from-amber-500 hover:to-orange-500 shadow-amber-500/15',
+                hoverBorder: 'hover:border-amber-500/50'
+            }
+        };
+
+        // Estado de la aplicación
+        let customServices = loadCustomServices();
+        let pendingDeleteId = null;
+
+        /**
+         * Carga servicios personalizados desde localStorage
+         */
+        function loadCustomServices() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                return raw ? JSON.parse(raw) : [];
+            } catch (e) {
+                console.error('Error leyendo localStorage:', e);
+                return [];
+            }
+        }
+
+        /**
+         * Guarda servicios personalizados en localStorage
+         */
+        function saveCustomServices() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(customServices));
+            } catch (e) {
+                console.error('Error guardando en localStorage:', e);
+                showToast('No se pudo guardar en el almacenamiento local', 'error');
+            }
+        }
+
+        /**
+         * Obtiene todos los servicios (predeterminados + personalizados)
+         */
+        function getAllServices() {
+            return [...DEFAULT_SERVICES, ...customServices];
+        }
+
+        /**
+         * Obtiene los servicios filtrados por la barra de búsqueda
+         */
+        function getFilteredServices() {
+            const query = document.getElementById('search-input').value.trim().toLowerCase();
+            const all = getAllServices();
+            if (!query) return all;
+            return all.filter(s => 
+                s.name.toLowerCase().includes(query) ||
+                s.type.toLowerCase().includes(query) ||
+                s.url.toLowerCase().includes(query)
+            );
+        }
+
+        /**
+         * Renderiza la cuadrícula de servicios
+         */
+        function renderServices() {
+            const grid = document.getElementById('services-grid');
+            const emptyState = document.getElementById('empty-state');
+            const all = getAllServices();
+            const filtered = getFilteredServices();
+
+            document.getElementById('total-count').textContent = all.length;
+            document.getElementById('visible-count').textContent = filtered.length;
+
+            grid.innerHTML = '';
+
+            if (filtered.length === 0) {
+                grid.classList.add('hidden');
+                emptyState.classList.remove('hidden');
+                emptyState.classList.add('flex');
+                return;
+            }
+
+            grid.classList.remove('hidden');
+            emptyState.classList.add('hidden');
+            emptyState.classList.remove('flex');
+
+            filtered.forEach(service => {
+                const style = ACCENT_STYLES[service.accent] || ACCENT_STYLES.cyan;
+                const card = document.createElement('div');
+                card.className = `service-card bg-slate-900/90 border border-slate-800 ${style.hoverBorder} rounded-2xl p-5 flex flex-col justify-between gap-5 relative overflow-hidden`;
+
+                // Botones de edición/eliminación solo para servicios agregados por el usuario
+                const customActions = service.isCustom ? `
+                    <div class="flex items-center gap-1">
+                        <button 
+                            onclick="openEditModal('${service.id}')" 
+                            class="p-1.5 text-slate-400 hover:text-cyan-400 hover:bg-slate-800 rounded-lg transition-colors" 
+                            title="Editar servicio"
+                        >
+                            <i data-lucide="pencil" class="w-4 h-4"></i>
+                        </button>
+                        <button 
+                            onclick="openDeleteModal('${service.id}')" 
+                            class="p-1.5 text-slate-400 hover:text-rose-400 hover:bg-slate-800 rounded-lg transition-colors" 
+                            title="Eliminar servicio"
+                        >
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                ` : `
+                    <span class="text-[11px] font-medium text-slate-500 uppercase tracking-wider px-2 py-0.5 rounded bg-slate-800/50">Oficial</span>
+                `;
+
+                card.innerHTML = `
+                    <!-- Card Header -->
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3.5 min-w-0">
+                            <div class="p-3 rounded-xl border ${style.iconBg} shrink-0">
+                                <i data-lucide="${service.icon || 'globe'}" class="w-6 h-6"></i>
+                            </div>
+                            <div class="min-w-0">
+                                <h3 class="text-lg font-bold text-white truncate" title="${escapeHtml(service.name)}">${escapeHtml(service.name)}</h3>
+                                <div class="mt-1 flex items-center gap-2">
+                                    <span class="inline-flex items-center px-2 py-0.5 rounded-md text-xs font-medium border ${style.badge}">
+                                        ${escapeHtml(service.type)}
+                                    </span>
+                                </div>
+                            </div>
+                        </div>
+                        ${customActions}
+                    </div>
+
+                    <!-- URL Preview -->
+                    <div class="bg-slate-950/70 border border-slate-800/80 rounded-xl px-3 py-2 text-xs text-slate-400 font-mono truncate" title="${escapeHtml(service.url)}">
+                        ${escapeHtml(service.url)}
+                    </div>
+
+                    <!-- Action Buttons -->
+                    <div class="flex items-center gap-2.5">
+                        <a 
+                            href="${escapeHtml(service.url)}" 
+                            target="_blank" 
+                            rel="noopener noreferrer"
+                            class="flex-1 inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-sm font-semibold text-white bg-gradient-to-r ${style.btn} shadow-lg transition-all active:scale-95"
+                        >
+                            <span>Abrir panel</span>
+                            <i data-lucide="external-link" class="w-4 h-4"></i>
+                        </a>
+                        <button 
+                            onclick="copyToClipboard('${escapeAttr(service.url)}', '${escapeAttr(service.name)}')"
+                            class="inline-flex items-center justify-center p-3 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 hover:border-slate-600 transition-all active:scale-95 shrink-0"
+                            title="Copiar URL al portapapeles"
+                        >
+                            <i data-lucide="copy" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                `;
+
+                grid.appendChild(card);
+            });
+
+            // Re-inicializar iconos de Lucide
+            lucide.createIcons();
+        }
+
+        /**
+         * Copia texto al portapapeles (usando execCommand para máxima compatibilidad en iFrames)
+         */
+        function copyToClipboard(text, serviceName) {
+            const tempInput = document.createElement('textarea');
+            tempInput.value = text;
+            tempInput.style.position = 'fixed';
+            tempInput.style.opacity = '0';
+            document.body.appendChild(tempInput);
+            tempInput.select();
+            try {
+                const successful = document.execCommand('copy');
+                if (successful) {
+                    showToast(`Copiado: ${serviceName}`, 'success');
+                } else {
+                    showToast('No se pudo copiar el enlace', 'error');
+                }
+            } catch (err) {
+                console.error('Error al copiar:', err);
+                showToast('Error al copiar al portapapeles', 'error');
+            } finally {
+                document.body.removeChild(tempInput);
+            }
+        }
+
+        /**
+         * Muestra una notificación Toast en pantalla
+         */
+        function showToast(message, type = 'success') {
+            const container = document.getElementById('toast-container');
+            const toast = document.createElement('div');
+            const colors = type === 'success' 
+                ? 'bg-emerald-950/90 border-emerald-500/40 text-emerald-200' 
+                : 'bg-rose-950/90 border-rose-500/40 text-rose-200';
+            const icon = type === 'success' ? 'check-circle-2' : 'alert-circle';
+
+            toast.className = `pointer-events-auto flex items-center gap-2.5 px-4 py-3 rounded-xl border ${colors} backdrop-blur-md shadow-2xl text-sm font-medium transition-all duration-300 translate-y-2 opacity-0`;
+            toast.innerHTML = `<i data-lucide="${icon}" class="w-4 h-4 shrink-0"></i><span>${escapeHtml(message)}</span>`;
+            
+            container.appendChild(toast);
+            lucide.createIcons();
+
+            requestAnimationFrame(() => {
+                toast.classList.remove('translate-y-2', 'opacity-0');
+            });
+
+            setTimeout(() => {
+                toast.classList.add('translate-y-2', 'opacity-0');
+                setTimeout(() => toast.remove(), 300);
+            }, 2600);
+        }
+
+        /**
+         * Reloj y fecha en tiempo real
+         */
+        function updateClock() {
+            const now = new Date();
+            const timeStr = now.toLocaleTimeString('es-ES', { hour: '2-digit', minute: '2-digit', second: '2-digit', hour12: true });
+            const dateStr = now.toLocaleDateString('es-ES', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
+            document.getElementById('live-time').textContent = timeStr;
+            document.getElementById('live-date').textContent = dateStr;
+        }
+
+        /**
+         * Gestión de Modales (Agregar / Editar)
+         */
+        const serviceModal = document.getElementById('service-modal');
+        const serviceForm = document.getElementById('service-form');
+
+        function openAddModal() {
+            document.getElementById('modal-title').innerHTML = `<i data-lucide="plus-circle" class="w-5 h-5 text-cyan-400"></i> Agregar Nuevo Servicio`;
+            document.getElementById('edit-id').value = '';
+            serviceForm.reset();
+            serviceModal.classList.remove('hidden');
+            serviceModal.classList.add('flex');
+            lucide.createIcons();
+            document.getElementById('service-name').focus();
+        }
+
+        function openEditModal(id) {
+            const service = customServices.find(s => s.id === id);
+            if (!service) return;
+            document.getElementById('modal-title').innerHTML = `<i data-lucide="pencil" class="w-5 h-5 text-cyan-400"></i> Editar Servicio`;
+            document.getElementById('edit-id').value = service.id;
+            document.getElementById('service-name').value = service.name;
+            document.getElementById('service-url').value = service.url;
+            document.getElementById('service-type').value = service.type;
+            serviceModal.classList.remove('hidden');
+            serviceModal.classList.add('flex');
+            lucide.createIcons();
+            document.getElementById('service-name').focus();
+        }
+
+        function closeServiceModal() {
+            serviceModal.classList.add('hidden');
+            serviceModal.classList.remove('flex');
+        }
+
+        serviceForm.addEventListener('submit', (e) => {
+            e.preventDefault();
+            const editId = document.getElementById('edit-id').value;
+            const name = document.getElementById('service-name').value.trim();
+            const url = document.getElementById('service-url').value.trim();
+            const type = document.getElementById('service-type').value;
+
+            if (!name || !url) return;
+
+            if (editId) {
+                const idx = customServices.findIndex(s => s.id === editId);
+                if (idx !== -1) {
+                    customServices[idx] = { ...customServices[idx], name, url, type };
+                    showToast('Servicio actualizado correctamente');
+                }
+            } else {
+                const accents = ['cyan', 'violet', 'emerald'];
+                const newService = {
+                    id: 'custom-' + Date.now(),
+                    name,
+                    url,
+                    type,
+                    icon: 'globe',
+                    accent: accents[customServices.length % accents.length],
+                    isCustom: true
+                };
+                customServices.push(newService);
+                showToast('Nuevo servicio agregado');
+            }
+
+            saveCustomServices();
+            renderServices();
+            closeServiceModal();
+        });
+
+        /**
+         * Gestión de Modal de Eliminación
+         */
+        const deleteModal = document.getElementById('delete-modal');
+
+        function openDeleteModal(id) {
+            const service = customServices.find(s => s.id === id);
+            if (!service) return;
+            pendingDeleteId = id;
+            document.getElementById('delete-service-name').textContent = `"${service.name}"`;
+            deleteModal.classList.remove('hidden');
+            deleteModal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            deleteModal.classList.add('hidden');
+            deleteModal.classList.remove('flex');
+        }
+
+        document.getElementById('delete-confirm').addEventListener('click', () => {
+            if (!pendingDeleteId) return;
+            customServices = customServices.filter(s => s.id !== pendingDeleteId);
+            saveCustomServices();
+            renderServices();
+            closeDeleteModal();
+            showToast('Servicio eliminado');
+        });
+
+        /**
+         * Gestión de "Abrir todos"
+         */
+        const openAllModal = document.getElementById('open-all-modal');
+
+        document.getElementById('btn-open-all').addEventListener('click', () => {
+            const filtered = getFilteredServices();
+            if (filtered.length === 0) {
+                showToast('No hay servicios para abrir', 'error');
+                return;
+            }
+            document.getElementById('open-all-count').textContent = filtered.length;
+            openAllModal.classList.remove('hidden');
+            openAllModal.classList.add('flex');
+        });
+
+        document.getElementById('open-all-cancel').addEventListener('click', () => {
+            openAllModal.classList.add('hidden');
+            openAllModal.classList.remove('flex');
+        });
+
+        document.getElementById('open-all-confirm').addEventListener('click', () => {
+            const filtered = getFilteredServices();
+            openAllModal.classList.add('hidden');
+            openAllModal.classList.remove('flex');
+            
+            filtered.forEach(s => {
+                window.open(s.url, '_blank', 'noopener,noreferrer');
+            });
+            showToast(`Intentando abrir ${filtered.length} enlaces...`);
+        });
+
+        /**
+         * Helpers de seguridad HTML
+         */
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#039;');
+        }
+
+        function escapeAttr(str) {
+            return String(str).replace(/'/g, "\\'").replace(/"/g, '&quot;');
+        }
+
+        /**
+         * Event Listeners globales
+         */
+        const searchInput = document.getElementById('search-input');
+        const clearSearchBtn = document.getElementById('clear-search');
+
+        searchInput.addEventListener('input', () => {
+            clearSearchBtn.classList.toggle('hidden', searchInput.value.length === 0);
+            renderServices();
+        });
+
+        clearSearchBtn.addEventListener('click', () => {
+            searchInput.value = '';
+            clearSearchBtn.classList.add('hidden');
+            searchInput.focus();
+            renderServices();
+        });
+
+        document.getElementById('btn-add-service').addEventListener('click', openAddModal);
+        document.getElementById('modal-close').addEventListener('click', closeServiceModal);
+        document.getElementById('modal-cancel').addEventListener('click', closeServiceModal);
+        document.getElementById('delete-cancel').addEventListener('click', closeDeleteModal);
+
+        /**
+         * Gestión del Modal de Bendición / Bienvenida
+         */
+        const welcomeModal = document.getElementById('welcome-modal');
+        const welcomeModalCard = document.getElementById('welcome-modal-card');
+
+        function showWelcomeModal() {
+            welcomeModal.classList.remove('hidden', 'pointer-events-none', 'opacity-0');
+            welcomeModal.classList.add('flex', 'opacity-100');
+            requestAnimationFrame(() => {
+                welcomeModalCard.classList.remove('scale-95');
+                welcomeModalCard.classList.add('scale-100');
+            });
+        }
+
+        function hideWelcomeModal() {
+            welcomeModal.classList.remove('opacity-100');
+            welcomeModal.classList.add('opacity-0', 'pointer-events-none');
+            welcomeModalCard.classList.remove('scale-100');
+            welcomeModalCard.classList.add('scale-95');
+            setTimeout(() => {
+                welcomeModal.classList.add('hidden');
+                welcomeModal.classList.remove('flex');
+            }, 500);
+        }
+
+        document.getElementById('welcome-close-btn').addEventListener('click', hideWelcomeModal);
+        document.getElementById('btn-show-blessing').addEventListener('click', showWelcomeModal);
+        welcomeModal.addEventListener('click', (e) => {
+            if (e.target === welcomeModal) hideWelcomeModal();
+        });
+
+        // Cerrar modales al hacer clic fuera
+        [serviceModal, deleteModal, openAllModal].forEach(modal => {
+            modal.addEventListener('click', (e) => {
+                if (e.target === modal) {
+                    modal.classList.add('hidden');
+                    modal.classList.remove('flex');
+                }
+            });
+        });
+
+        // Inicialización
+        updateClock();
+        setInterval(updateClock, 1000);
+        renderServices();
+    </script>
+</body>
+</html>
+```[cite: 1]
